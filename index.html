@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Функциональность ПО · Проверка плана</title>
-<link rel="stylesheet" href="style.css?v=5">
-<script defer src="data.js"></script><script defer src="model.js?v=3"></script><script defer src="charts.js?v=5"></script><script defer src="ui.js?v=5"></script></head>
+<link rel="stylesheet" href="style.css?v=6">
+<script defer src="data.js"></script><script defer src="model.js?v=3"></script><script defer src="charts.js?v=6"></script><script defer src="ui.js?v=6"></script></head>
 <body><main>
 <header><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#102f46"/><path d="M24 7 41 20 34 39H14L7 20Z M24 7V25L41 20M34 39 24 25 14 39M7 20 24 25" stroke="#7195ab" fill="none"/><path d="M24 12 35 21 29 32 16 36 13 22Z" stroke="#55e4cb" stroke-width="2" fill="#25c6ae55"/></svg>
 <div><h1>Функциональность ПО</h1><span>Проверка выполнимости плана операций</span></div>
@@ -20,14 +20,14 @@
 <p>Набор меняет u(0), цели и u₅₄ в пределах ±0,05, масштабы u* — в пределах ±10% от выбранного плана. Набор 0 возвращает исходные значения.</p>
 <div class="scroll"><table><thead><tr><th>Показатель</th><th>Начало u(0)</th><th>Масштаб u*</th><th>Цель</th></tr></thead><tbody id="params"></tbody></table></div>
 </section>
-<section hidden><h2>Функции связи и уравнения</h2><p>101 функция вида f(x) = ax³ + bx² + cx + d. Номер набора позволяет воспроизвести коэффициенты.</p>
+<section hidden><h2>Функции связи и уравнения</h2><p>Внутренняя функция связи f(x) = a·x³ + b·x² + c·x + d. Вместо x подставляется текущее значение показателя в скобках. Ниже каждой формулы приведён пример при t = 0.</p>
 <div class="tools"><label>Набор № <input id="seed"></label><button id="generate">Сгенерировать</button><button id="random">Случайный набор</button><button id="reset">Исходный набор</button><input type="search" id="search" aria-label="Поиск формулы" placeholder="Например, f12 или u7"></div><div id="equations"></div></section>
-<section hidden><h2>Внешние возмущения</h2><p>Fak(t) = at³ + bt² + ct + d. Номера факторов в уравнениях соответствуют строкам таблицы.</p>
+<section hidden><h2>Внешние возмущения</h2><p>Fak(t) = at³ + bt² + ct + d. В каждую функцию подставляется время t. При t = 0 значение равно d.</p>
 <div class="tools" id="facTools"></div>
 <p>Каждый из 24 коэффициентов меняется в пределах ±0,025 от выбранного плана. Набор 0 возвращает исходные значения.</p>
 <div class="scroll"><table id="factor"></table></div><h3>Динамика факторов</h3><div id="forcing"></div><div id="factorKeys"></div></section>
 <section hidden><h2>Динамика показателей</h2>
-<div class="tools" id="filters"><button>Все 25</button><button>Характеристики</button><button>Дефекты</button><button>Убрать все</button><label>Вид <select id="layout"><option value="auto">Авто</option><option value="grid">По отдельности</option><option value="single">Общий график</option></select></label><label><input type="checkbox" id="zoom" checked> Автомасштаб Y</label></div>
+<div class="tools" id="filters"><button>Все 25</button><button>Характеристики</button><button>Дефекты</button><button>Убрать все</button><label>Вид <select id="layout"><option value="single">Общий график</option><option value="grid">По отдельности</option></select></label><label><input type="checkbox" id="zoom" checked> Автомасштаб Y</label></div>
 <p id="scaleNote" hidden>У каждого показателя своя шкала Y. Для сравнения на общей шкале отключите автомасштаб.</p>
 <div id="lines"></div><div id="keys"></div>
 <h3>График функции связи</h3><select id="single" aria-label="Функция связи"></select><p id="expression"></p><div id="curve"></div></section>

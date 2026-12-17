@@ -37,7 +37,9 @@ function plot(id,t,data,picks,axis,auto=true,bounds=null){
       svg+=`<path d="M${R} ${p.y}L${R+21} ${y}" stroke="${colors[p.j]}"/><text x="${R+24}" y="${y+4}" fill="${colors[p.j]}" font-weight="600">Fak${U(p.j+1).slice(1)}</text>`;
     }
   }
-  box.innerHTML=svg+`<text x="${R+15}" y="${B+21}">${axis}</text></svg>`;
+  const yTitle=id==="forcing"?"Возмущения Fakᵢ(t)":id==="curve"?"Значение функции f"+U($("single").selectedIndex+1).slice(1)+"(x)":panel?U(rows[picks[0]].id)+"(t)":"Значения показателей uᵢ(t)";
+  const xTitle=id==="curve"?"Аргумент x = "+U(links[$("single").selectedIndex].from):"Время t";
+  box.innerHTML=`<div class="axisTitle">${yTitle}</div>`+svg+`<text text-anchor="middle" x="${(L+R)/2}" y="${B+39}">${xTitle}</text></svg>`;
 }
 function drawSlices(result,goals,mode){
   const value=(x,j)=>rows[j].quality?1-x:x;

@@ -24,14 +24,14 @@ $("params").innerHTML=rows.map((r,i)=>group(i,4)+tr([title(r),...names.map((key,
   (j===2?(r.quality?"≥":"≤"):"")+field(key+i,U(r.id)+" "+["начало","масштаб","цель"][j]))])).join("");
 const ABCD=["a","b","c","d"];
 const fields=(prefix,name)=>ABCD.map(v=>field(prefix+v,name+" "+v));
-$("factor").innerHTML=tr(["Фактор",...ABCD],"th")+factors.map((name,i)=>tr([`<i style="background:${colors[i]}"></i> Fak<sub>${i+1}</sub> · ${name}`,...fields("f"+i,name)])).join("");
+$("factor").innerHTML=tr(["Фактор и функция времени","a · t³","b · t²","c · t","d"],"th")+factors.map((name,i)=>tr([`<i style="background:${colors[i]}"></i> Fak<sub>${i+1}</sub> · ${name}<div class="expanded" id="factorEq${i}"></div>`,...fields("f"+i,name)])).join("");
 const fn=l=>`f${l.n+1}(${U(l.from)})`;
 function term(links,ids){
   return links.map(l=>`f<sub>${l.n+1}</sub>(${U(l.from)}(t))`).join(" · ")+" · ("+ids.map(i=>`Fak<sub>${i}</sub>(t)`).join(" + ")+")";
 }
 $("equations").innerHTML=rows.map(r=>`<article><h3>${label(r)}</h3>
 <div class="formula">d${U(r.id)}(t)/dt = [${term(r.gain,r.plus)} − ${term(r.loss,r.minus)}] / ${U(r.id)}<sup>*</sup></div>
-<div class="scroll"><table>${tr(["Функция и аргумент",...ABCD],"th")}${[...r.gain,...r.loss].map(l=>tr([(l.sign>0?"+ ":"− ")+fn(l)+" · "+(rows[l.index]?.name||"Внешняя константа"),...fields("c"+l.n,fn(l))])).join("")}</table></div></article>`).join("");
+<div class="scroll"><table>${tr(["Внутренняя функция и аргумент","a · x³","b · x²","c · x","d"],"th")}${[...r.gain,...r.loss].map(l=>tr([(l.sign>0?"+ ":"− ")+fn(l)+" · "+(rows[l.index]?.name||"Внешняя константа")+`<div class="expanded" id="linkEq${l.n}"></div><small id="example${l.n}"></small>`,...fields("c"+l.n,fn(l))])).join("")}</table></div></article>`).join("");
 $("search").oninput=()=>{
   const q=$("search").value.trim().toLowerCase();
   [...$("equations").children].forEach((el,i)=>{
@@ -39,7 +39,7 @@ $("search").oninput=()=>{
     el.hidden=!(r.name.toLowerCase().includes(q)||[...r.gain,...r.loss].some(l=>["u"+r.id,"u"+l.from,"f"+(l.n+1),String(l.n+1)].includes(q)));
   });
 };
-$("keys").innerHTML=rows.map((r,i)=>`<label><input type="checkbox" ${r.quality?"checked":""}><i style="background:${colors[i]}"></i> ${label(r)}</label>`).join("");
+$("keys").innerHTML=rows.map((r,i)=>`<label><input type="checkbox" checked><i style="background:${colors[i]}"></i> ${label(r)}</label>`).join("");
 $("axes").innerHTML=rows.map(r=>`<div>${title(r)}</div>`).join("");
 $("factorKeys").innerHTML=factors.map((name,i)=>`<span><i style="background:${colors[i]}"></i> Fak${U(i+1).slice(1)} · ${name}</span>`).join("");
 for(const [legend,chart] of [["keys","lines"],["factorKeys","forcing"]]){
@@ -53,6 +53,7 @@ for(const [legend,chart] of [["keys","lines"],["factorKeys","forcing"]]){
 }
 const checks=[...$("keys").querySelectorAll("input")];
 [...$("filters").querySelectorAll("button")].forEach((b,k)=>b.onclick=()=>{
+  if(k===0)$("layout").value="single";
   checks.forEach((v,i)=>v.checked=k===0||k===1&&i<6||k===2&&i>=6);show();
 });
 $("layout").onchange=$("keys").onchange=$("zoom").onchange=$("single").onchange=()=>show();
@@ -138,6 +139,23 @@ function polynomial(a,x){
   });
   return out.trim()||"0";
 }
+function previewFunctions(){
+  const read=id=>{
+    const v=$(id).value.trim().replace(",",".");
+    return v?Number(v):NaN;
+  };
+  if(page===1)for(const l of links){
+    const c=ABCD.map(v=>read("c"+l.n+v));
+    const x=read(l.from===54?"external":"start"+l.index);
+    const f="f"+U(l.n+1).slice(1),arg=U(l.from);
+    $("linkEq"+l.n).textContent=c.every(Number.isFinite)?`${f}(${arg}) = ${polynomial(c,arg)}`:"Проверьте коэффициенты";
+    $("example"+l.n).textContent=Number.isFinite(poly(c,x))?`${arg}${l.from===54?"":"(0)"} = ${decimal(x)}   →   ${f}(${decimal(x)}) ≈ ${num(poly(c,x),6)}`:"";
+  }
+  if(page===2)factors.forEach((_,i)=>{
+    const a=ABCD.map(v=>read("f"+i+v));
+    $("factorEq"+i).textContent=a.every(Number.isFinite)?`Fak${U(i+1).slice(1)}(t) = ${polynomial(a,"t")}`:"Проверьте коэффициенты";
+  });
+}
 function renderSystem(){
   const d=preset($("plan").selectedIndex);
   try{
@@ -173,6 +191,7 @@ function show(){
     sections[i].hidden=i!==page||dirty;
   }
   $("factorKeys").hidden=$("forcing").hidden=dirty;
+  if(page===1||page===2)previewFunctions();
   if(page===6)renderSystem();
   if(dirty)return;
   const {ts,ys,fs,n,first,pass}=res;
@@ -181,7 +200,7 @@ function show(){
 
     const picked=checks.flatMap((x,i)=>x.checked?[i]:[]);
     const mode=$("layout").value,auto=$("zoom").checked;
-    const grid=picked.length>0&&(mode==="grid"||mode==="auto"&&picked.length>6);
+    const grid=picked.length>0&&mode==="grid";
     $("scaleNote").hidden=!grid||!auto;
     $("lines").classList.toggle("panels",grid);
     if(grid){
@@ -190,7 +209,7 @@ function show(){
       for(const i of picked)plot("panel"+i,ts,ys,[i],"t",auto,bounds);
     }else plot("lines",ts,ys,picked,"t",auto);
     const j=$("single").selectedIndex,a=cfg.c[j],x=Array.from({length:101},(_,i)=>i/100);
-    $("expression").textContent="f"+(j+1)+"(x) = "+a.map((v,k)=>(v<0?" − ":k?" + ":"")+num(Math.abs(v),8)+["x³","x²","x",""][k]).join("");
+    $("expression").textContent=fn(links[j])+" = "+polynomial(a,U(links[j].from))+"   ·   x = "+U(links[j].from);
     plot("curve",x,x.map(v=>[poly(a,v)]),[0],"x");
   }
   if(page===4)drawSlices(res,cfg.goals,slice);

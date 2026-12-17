@@ -98,3 +98,8 @@ table:has(#params) thead{display:none}
 .panels header b{font-size:18px}
 .panels article>div{max-width:100%}
 @media(min-width:1050px){#lines.panels:has(article:nth-child(5)):not(:has(article:nth-child(7))){grid-template-columns:repeat(3,1fr)}}
+
+.expanded,#expression{font:18px/1.5 Cambria,serif;color:#00695d;margin:4px 0}
+#equations small{color:#41596c;font-size:13px}
+#equations th:not(:first-child),#factor th:not(:first-child){width:130px}
+.axisTitle{padding:10px 12px 0;font-weight:600;color:#41596c;font-size:14px}
