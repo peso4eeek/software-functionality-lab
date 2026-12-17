@@ -2,6 +2,12 @@
 :root{--ink:#112f46;--muted:#51687b;--rule:#d8e2e8;--accent:#007568}
 body{margin:0;background:#f1f5f7;color:var(--ink);font:15px/1.45 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
 main{width:min(1216px,94%);margin:28px auto}
+main:has(section:not([hidden]) :is(#lines,#forcing)){width:min(1680px,96%)}
+.plot:has(polyline:is(:hover,.emphasis)) polyline:not(:hover,.emphasis){opacity:.14}
+.plot polyline:is(:hover,.emphasis){stroke-width:4}
+#factorKeys:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:10px 20px;font-size:15px;margin-top:12px}
+#factorKeys span{cursor:default}
+#factorKeys i{vertical-align:middle;margin-right:5px}
 header,.head,.tools,footer,.legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 header{margin-bottom:22px}
 header span,footer,p{color:var(--muted)}
@@ -57,7 +63,8 @@ footer{font-size:13px;margin-top:18px}
 @media(max-width:900px){.bar{grid-template-columns:1fr 1fr}.bar label:first-child{grid-column:span 2}nav{gap:4px}#summary{margin:0;text-align:left}nav button{font-size:14px}}
 @media(max-width:620px){main{margin:14px auto}.control,section{padding:14px}.bar{gap:10px}.bar button,#run{font-size:13px;padding-inline:4px}header{gap:8px}header svg{display:none}header span{font-size:13px}#summary b{font-size:15px}th,td{padding:6px}td:first-child,th:first-child{min-width:150px}td input{width:70px}nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:8px 0}h2{font-size:19px}}
 
-#keys b{margin-left:auto}figure{min-width:0}figure td:first-child,figure th:first-child{min-width:48px}
+#keys{grid-template-columns:repeat(auto-fit,minmax(min(100%,375px),1fr));font-size:14px;gap:12px 24px}#keys label:has(input:not(:checked)){color:var(--muted)}#keys label:has(input:not(:checked)) i{opacity:.35}
+figure{min-width:0}figure td:first-child,figure th:first-child{min-width:48px}
 .pending .control{position:sticky;top:0;z-index:2}
 @media(max-width:620px){
 .pending .control{position:static}

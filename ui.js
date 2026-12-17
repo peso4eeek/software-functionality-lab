@@ -39,8 +39,18 @@ $("search").oninput=()=>{
     el.hidden=!(r.name.toLowerCase().includes(q)||[...r.gain,...r.loss].some(l=>["u"+r.id,"u"+l.from,"f"+(l.n+1),String(l.n+1)].includes(q)));
   });
 };
-$("keys").innerHTML=rows.map((r,i)=>`<label><input type="checkbox" checked><i style="background:${colors[i]}"></i> ${label(r)}<b></b></label>`).join("");
+$("keys").innerHTML=rows.map((r,i)=>`<label><input type="checkbox" ${r.quality?"checked":""}><i style="background:${colors[i]}"></i> ${label(r)}</label>`).join("");
 $("axes").innerHTML=rows.map(r=>`<div>${title(r)}</div>`).join("");
+$("factorKeys").innerHTML=factors.map((name,i)=>`<span><i style="background:${colors[i]}"></i> Fak${U(i+1).slice(1)} · ${name}</span>`).join("");
+for(const [legend,chart] of [["keys","lines"],["factorKeys","forcing"]]){
+  [...$(legend).children].forEach((item,i)=>{
+    item.onmouseenter=()=>{
+      const line=$(chart).querySelector('polyline[data-series="'+i+'"]');
+      if(line)line.classList.add("emphasis");
+    };
+    item.onmouseleave=()=>$(chart).querySelector(".emphasis")?.classList.remove("emphasis");
+  });
+}
 const checks=[...$("keys").querySelectorAll("input")];
 [...$("filters").querySelectorAll("button")].forEach((b,k)=>b.onclick=()=>{
   checks.forEach((v,i)=>v.checked=k===0||k===1&&i<6||k===2&&i>=6);show();
@@ -162,13 +172,13 @@ function show(){
   for(const i of [3,4,5]){
     sections[i].hidden=i!==page||dirty;
   }
-  $("forcing").hidden=dirty;
+  $("factorKeys").hidden=$("forcing").hidden=dirty;
   if(page===6)renderSystem();
   if(dirty)return;
   const {ts,ys,fs,n,first,pass}=res;
   if(page===2)plot("forcing",ts,fs,[0,1,2,3,4,5],"t");
   if(page===3){
-    checks.forEach((v,i)=>v.parentElement.lastElementChild.textContent=num(ys.at(-1)[i],4));
+
     plot("lines",ts,ys,checks.flatMap((x,i)=>x.checked?[i]:[]),"t",$("zoom").checked);
     const j=$("single").selectedIndex,a=cfg.c[j],x=Array.from({length:101},(_,i)=>i/100);
     $("expression").textContent="f"+(j+1)+"(x) = "+a.map((v,k)=>(v<0?" − ":k?" + ":"")+num(Math.abs(v),8)+["x³","x²","x",""][k]).join("");

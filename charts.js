@@ -11,25 +11,27 @@ function plot(id,t,data,picks,axis,auto=true){
   for(const a of data) for(const j of picks){lo=Math.min(lo,a[j]);hi=Math.max(hi,a[j])}
   const pad=auto?Math.max(.00001,(hi-lo)*.08):0;
   hi+=pad;lo-=pad;
-  const w=Math.max(430,box.clientWidth),h=id==="lines"?470:340,L=72,R=w-(id==="lines"?68:24),B=h-40;
+  const w=Math.max(350,box.clientWidth),wide=w>=700;
+  const h=id==="lines"?Math.max(510,Math.min(picks.length>8?860:660,innerHeight*.72)):id==="forcing"?500:380;
+  const L=wide?76:60,R=w-(id==="forcing"?66:32),B=h-42;
   const X=v=>L+(R-L)*v/t.at(-1),Y=v=>B-(B-22)*(v-lo)/(hi-lo);
-  let svg=`<svg class="plot" viewBox="0 0 ${w} ${h}" role="img" aria-label="График по оси ${axis}" font-size="13" fill="#466278">`;
+  let svg=`<svg class="plot" viewBox="0 0 ${w} ${h}" role="img" aria-label="График по оси ${axis}" font-size="${wide?15:13}" fill="#466278">`;
   for(let i=0;i<=4;i++){
     const v=lo+(hi-lo)*i/4,x=X(i*t.at(-1)/4),y=Y(v);
     svg+=`<path stroke="#dce6eb" d="M${L} ${y}H${R} M${x} 22V${B}"/><text x="${L-9}" y="${y+4}" text-anchor="end">${num(v,hi-lo<.01?6:3)}</text><text x="${x}" y="${B+21}" text-anchor="middle">${num(i*t.at(-1)/4,5)}</text>`;
   }
   for(const j of picks){
     const points=t.map((v,k)=>X(v).toFixed(2)+","+Y(data[k][j]).toFixed(2)).join(" ");
-    svg+=`<polyline points="${points}" stroke="${colors[j]}" fill="none" stroke-width="2.4"><title>${id==="lines"?label(rows[j]):id==="forcing"?factors[j]:"f(x)"}</title></polyline>`;
+    svg+=`<polyline data-series="${j}" points="${points}" stroke="${colors[j]}" fill="none" stroke-width="2.4"><title>${id==="lines"?label(rows[j]):id==="forcing"?factors[j]:"f(x)"}</title></polyline>`;
   }
-  if(id==="lines"){
+  if(id==="forcing"){
     const positions=picks.map(j=>({j,y:Y(data.at(-1)[j])})).sort((a,b)=>a.y-b.y);
     let next=18;
     positions.forEach(p=>{p.top=Math.max(next,p.y);next=p.top+16});
     next=B;
     for(const p of positions.reverse()){
       const y=Math.min(p.top,next);next=y-16;
-      svg+=`<path d="M${R} ${p.y}L${R+21} ${y}" stroke="${colors[p.j]}"/><text x="${R+24}" y="${y+4}" fill="${colors[p.j]}" font-weight="600">${U(rows[p.j].id)}</text>`;
+      svg+=`<path d="M${R} ${p.y}L${R+21} ${y}" stroke="${colors[p.j]}"/><text x="${R+24}" y="${y+4}" fill="${colors[p.j]}" font-weight="600">Fak${U(p.j+1).slice(1)}</text>`;
     }
   }
   box.innerHTML=svg+`<text x="${R+15}" y="${B+21}">${axis}</text></svg>`;
