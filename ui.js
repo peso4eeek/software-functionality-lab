@@ -48,7 +48,7 @@ const checks=[...$("keys").querySelectorAll("input")];
 $("keys").onchange=$("zoom").onchange=$("single").onchange=()=>show();
 $("single").innerHTML=links.map(l=>`<option>${fn(l)} → ${U(l.to)} · ${rows[l.index]?.name||"Внешняя константа"}</option>`).join("");
 $("plan").innerHTML=plans.map((p,i)=>`<option>0${i+1} · ${p}</option>`).join("");
-function bind(data,read){
+function bind(data,read,group="all"){
   function io(id,obj,key){
     const input=$(id);
     if(!read){input.value=obj[key];return}
@@ -56,9 +56,14 @@ function bind(data,read){
     if(!s||!Number.isFinite(+s))throw Error("Введите число в поле «"+(input.ariaLabel||id)+"».");
     obj[key]=+s;
   }
-  for(const key of ["T","h","external"])io(key,data,key);
-  for(const key of names)data[key].forEach((_,i)=>io(key+i,data[key],i));
-  for(const key of ["c","fac"])data[key].forEach((a,i)=>ABCD.forEach((v,j)=>io(key[0]+i+v,a,j)));
+  if(group==="all")for(const key of ["T","h"])io(key,data,key);
+  if(group==="all"||group==="params"){
+    io("external",data,"external");
+    for(const key of names)data[key].forEach((_,i)=>io(key+i,data[key],i));
+  }
+  for(const key of ["c","fac"]){
+    if(group==="all"||group===key)data[key].forEach((a,i)=>ABCD.forEach((v,j)=>io(key[0]+i+v,a,j)));
+  }
 }
 function change(){
   dirty=true;$("csv").disabled=true;
@@ -81,7 +86,26 @@ function run(){
 function load(){
   const k=$("plan").selectedIndex,data=preset(k);
   $("note").textContent=["Исходные условия.","Выше опыт команды и персонала.","Повышены трудоёмкость и начальные уровни дефектов.","Колебания заданы кубическими многочленами.","Высокие начальные оценки и низкий уровень дефектов."][k]+" Пороги общие для пяти планов. Смена плана заменит ручные настройки.";
+  $("paramsSeed").value=$("facSeed").value=0;
   $("seed").value=data.seed;bind(data,false);run();
+}
+for(const group of ["params","fac"]){
+  const tools=$(group+"Tools");
+  tools.innerHTML='<label>Набор № <input type="text" inputmode="numeric" id="'+group+'Seed"></label><button>Сгенерировать</button><button>Случайный набор</button><button>Вернуть исходные</button>';
+  const seed=$(group+"Seed");
+  const [generate,random,reset]=tools.querySelectorAll("button");
+  function apply(value){
+    if(!/^\d+$/.test(value)||+value>4294967295){
+      $("alert").textContent="Введите целый номер набора от 0 до 4294967295.";
+      seed.focus();return;
+    }
+    seed.value=+value;
+    bind(variation($("plan").selectedIndex,group,+value),false,group);
+    change();
+  }
+  generate.onclick=()=>apply(seed.value.trim());
+  random.onclick=()=>apply(1+Math.floor(Math.random()*99999));
+  reset.onclick=()=>apply(0);
 }
 $("plan").onchange=load;$("run").onclick=run;
 $("generate").onclick=()=>{

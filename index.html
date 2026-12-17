@@ -16,11 +16,15 @@
 <section>
 <div class="head"><h2>Начальные и целевые значения</h2><label class="external">Константа u₅₄ <input id="external"></label></div>
 <p>Масштаб u* определяет скорость изменения показателя. Константа u₅₄ входит в уравнение u₃₇. Цели проверяются на каждом шаге.</p>
+<div class="tools" id="paramsTools"></div>
+<p>Набор меняет u(0), цели и u₅₄ в пределах ±0,05, масштабы u* — в пределах ±10% от выбранного плана. Набор 0 возвращает исходные значения.</p>
 <div class="scroll"><table><thead><tr><th>Показатель</th><th>Начало u(0)</th><th>Масштаб u*</th><th>Цель</th></tr></thead><tbody id="params"></tbody></table></div>
 </section>
 <section hidden><h2>Функции связи и уравнения</h2><p>101 функция вида f(x) = ax³ + bx² + cx + d. Номер набора позволяет воспроизвести коэффициенты.</p>
 <div class="tools"><label>Набор № <input id="seed"></label><button id="generate">Сгенерировать</button><button id="random">Случайный набор</button><button id="reset">Исходный набор</button><input type="search" id="search" aria-label="Поиск формулы" placeholder="Например, f12 или u7"></div><div id="equations"></div></section>
 <section hidden><h2>Внешние возмущения</h2><p>Fak(t) = at³ + bt² + ct + d. Номера факторов в уравнениях соответствуют строкам таблицы.</p>
+<div class="tools" id="facTools"></div>
+<p>Каждый из 24 коэффициентов меняется в пределах ±0,025 от выбранного плана. Набор 0 возвращает исходные значения.</p>
 <div class="scroll"><table id="factor"></table></div><h3>Динамика факторов</h3><div id="forcing"></div></section>
 <section hidden><h2>Динамика показателей</h2>
 <div class="tools" id="filters"><button>Все 25</button><button>Характеристики</button><button>Дефекты</button><button>Убрать все</button><label><input type="checkbox" id="zoom"> Автомасштаб Y</label></div>

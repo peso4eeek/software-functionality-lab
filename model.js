@@ -12,12 +12,30 @@ function register(args,to,sign){
 const rows=schema.map(([id,name,p,m,plus,minus,goal])=>({
   id,name,goal,quality:id<34,gain:register(p,id,1),loss:register(m,id,-1),plus,minus
 }));
-function coefficients(seed){
-  function next(base,span){
+function numberGenerator(seed){
+  return function next(base,span){
     seed=(1664525*seed+1013904223)>>>0;
     return +(base+span*seed/4294967296).toFixed(3);
-  }
+  };
+}
+function coefficients(seed){
+  const next=numberGenerator(seed);
   return links.map(()=>[next(.65,.35),next(-.25,-.35),next(.25,.25),next(.22,.12)]);
+}
+function variation(plan,group,seed){
+  const data=preset(plan);
+  if(seed===0)return data;
+  const next=numberGenerator(group==="fac"?seed^0x9e3779b9:seed);
+  if(group==="fac"){
+    data.fac=data.fac.map(row=>row.map(x=>next(x-.025,.05)));
+  }else{
+    const shift=x=>Math.max(0,Math.min(1,next(x-.05,.1)));
+    data.start=data.start.map(shift);
+    data.goals=data.goals.map(shift);
+    data.external=shift(data.external);
+    data.scale=data.scale.map(x=>next(.9*x,.2*x));
+  }
+  return data;
 }
 function preset(k){
   const seed=[72,135,246,381,512][k], fac=baseFactors.map(a=>a.slice());
