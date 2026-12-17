@@ -55,7 +55,7 @@ const checks=[...$("keys").querySelectorAll("input")];
 [...$("filters").querySelectorAll("button")].forEach((b,k)=>b.onclick=()=>{
   checks.forEach((v,i)=>v.checked=k===0||k===1&&i<6||k===2&&i>=6);show();
 });
-$("keys").onchange=$("zoom").onchange=$("single").onchange=()=>show();
+$("layout").onchange=$("keys").onchange=$("zoom").onchange=$("single").onchange=()=>show();
 $("single").innerHTML=links.map(l=>`<option>${fn(l)} → ${U(l.to)} · ${rows[l.index]?.name||"Внешняя константа"}</option>`).join("");
 $("plan").innerHTML=plans.map((p,i)=>`<option>0${i+1} · ${p}</option>`).join("");
 function bind(data,read,group="all"){
@@ -179,7 +179,16 @@ function show(){
   if(page===2)plot("forcing",ts,fs,[0,1,2,3,4,5],"t");
   if(page===3){
 
-    plot("lines",ts,ys,checks.flatMap((x,i)=>x.checked?[i]:[]),"t",$("zoom").checked);
+    const picked=checks.flatMap((x,i)=>x.checked?[i]:[]);
+    const mode=$("layout").value,auto=$("zoom").checked;
+    const grid=picked.length>0&&(mode==="grid"||mode==="auto"&&picked.length>6);
+    $("scaleNote").hidden=!grid||!auto;
+    $("lines").classList.toggle("panels",grid);
+    if(grid){
+      $("lines").innerHTML=picked.map(i=>`<article><header><b style="color:${colors[i]}">${U(rows[i].id)}</b>${rows[i].name}</header><div id="panel${i}"></div></article>`).join("");
+      const bounds=auto?null:limits(ys,picked,false);
+      for(const i of picked)plot("panel"+i,ts,ys,[i],"t",auto,bounds);
+    }else plot("lines",ts,ys,picked,"t",auto);
     const j=$("single").selectedIndex,a=cfg.c[j],x=Array.from({length:101},(_,i)=>i/100);
     $("expression").textContent="f"+(j+1)+"(x) = "+a.map((v,k)=>(v<0?" − ":k?" + ":"")+num(Math.abs(v),8)+["x³","x²","x",""][k]).join("");
     plot("curve",x,x.map(v=>[poly(a,v)]),[0],"x");

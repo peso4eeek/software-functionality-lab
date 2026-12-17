@@ -4,25 +4,28 @@ const num=(x,d=3)=>Number(x.toFixed(d)).toString().replace(".",",");
 const U=id=>"u"+String(id).replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
 const label=r=>U(r.id)+" · "+r.name;
 const $=id=>document.getElementById(id);
-function plot(id,t,data,picks,axis,auto=true){
-  const box=$(id);
-  if(!picks.length){box.textContent="Выберите хотя бы один показатель.";return}
+function limits(data,picks,auto){
   let lo=auto?Infinity:0,hi=auto?-Infinity:1;
   for(const a of data) for(const j of picks){lo=Math.min(lo,a[j]);hi=Math.max(hi,a[j])}
   const pad=auto?Math.max(.00001,(hi-lo)*.08):0;
-  hi+=pad;lo-=pad;
-  const w=Math.max(350,box.clientWidth),wide=w>=700;
-  const h=id==="lines"?Math.max(510,Math.min(picks.length>8?860:660,innerHeight*.72)):id==="forcing"?500:380;
+  return [lo-pad,hi+pad];
+}
+function plot(id,t,data,picks,axis,auto=true,bounds=null){
+  const box=$(id),panel=id.startsWith("panel");
+  if(!picks.length){box.textContent="Выберите хотя бы один показатель.";return}
+  const [lo,hi]=bounds||limits(data,picks,auto);
+  const w=Math.max(panel?285:350,box.clientWidth),wide=w>=700;
+  const h=panel?200:id==="lines"?Math.max(510,Math.min(picks.length>8?860:660,innerHeight*.72)):id==="forcing"?500:380;
   const L=wide?76:60,R=w-(id==="forcing"?66:32),B=h-42;
   const X=v=>L+(R-L)*v/t.at(-1),Y=v=>B-(B-22)*(v-lo)/(hi-lo);
   let svg=`<svg class="plot" viewBox="0 0 ${w} ${h}" role="img" aria-label="График по оси ${axis}" font-size="${wide?15:13}" fill="#466278">`;
-  for(let i=0;i<=4;i++){
+  for(let i=0;i<=4;i+=panel?2:1){
     const v=lo+(hi-lo)*i/4,x=X(i*t.at(-1)/4),y=Y(v);
     svg+=`<path stroke="#dce6eb" d="M${L} ${y}H${R} M${x} 22V${B}"/><text x="${L-9}" y="${y+4}" text-anchor="end">${num(v,hi-lo<.01?6:3)}</text><text x="${x}" y="${B+21}" text-anchor="middle">${num(i*t.at(-1)/4,5)}</text>`;
   }
   for(const j of picks){
     const points=t.map((v,k)=>X(v).toFixed(2)+","+Y(data[k][j]).toFixed(2)).join(" ");
-    svg+=`<polyline data-series="${j}" points="${points}" stroke="${colors[j]}" fill="none" stroke-width="2.4"><title>${id==="lines"?label(rows[j]):id==="forcing"?factors[j]:"f(x)"}</title></polyline>`;
+    svg+=`<polyline data-series="${j}" points="${points}" stroke="${colors[j]}" fill="none" stroke-width="2.4"><title>${panel||id==="lines"?label(rows[j]):id==="forcing"?factors[j]:"f(x)"}</title></polyline>`;
   }
   if(id==="forcing"){
     const positions=picks.map(j=>({j,y:Y(data.at(-1)[j])})).sort((a,b)=>a.y-b.y);
