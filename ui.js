@@ -1,5 +1,5 @@
 "use strict";
-const tabs=["Параметры","Формулы","Возмущения","Графики","Диаграммы","Результаты"];
+const tabs=["Параметры","Формулы","Возмущения","Графики","Диаграммы","Результаты","Система уравнений"];
 const buttons=(el,titles,action)=>{
   el.innerHTML=titles.map(t=>`<button>${t}</button>`).join("");
   return i=>{
@@ -116,6 +116,45 @@ $("generate").onclick=()=>{
 };
 $("random").onclick=()=>{$("seed").value=Math.floor(Math.random()*100000);$("generate").click()};
 $("reset").onclick=()=>{$("seed").value=preset($("plan").selectedIndex).seed;$("generate").click()};
+const decimal=x=>String(x).replace(".",",");
+function polynomial(a,x){
+  let out="";
+  a.forEach((v,i)=>{
+    if(!v)return;
+    const power=[x+"³",x+"²",x,""][i];
+    out+=v<0?" − ":out?" + ":"";
+    if(!power||Math.abs(v)!==1)out+=decimal(Math.abs(v))+(power?" · ":"");
+    out+=power;
+  });
+  return out.trim()||"0";
+}
+function renderSystem(){
+  const d=preset($("plan").selectedIndex);
+  try{
+    bind(d,true);
+    if(d.T<=0||d.scale.some(x=>x<=0))throw Error("Время T и масштабы u* должны быть положительными.");
+  }catch(e){
+    $("interval").textContent=e.message;
+    $("systemBody").hidden=true;
+    return;
+  }
+  $("systemBody").hidden=false;
+  $("interval").textContent=`t ∈ [0; ${decimal(d.T)}], uᵢ = uᵢ(t). Внешняя константа u₅₄ = ${decimal(d.external)}. Масштабы u* подставлены в знаменатели.`;
+  $("initialValues").innerHTML=rows.map((r,j)=>`<span>${U(r.id)}(0) = ${decimal(d.start[j])}</span>`).join("");
+  const expressions=d.fac.map(c=>polynomial(c,"t"));
+  const symbol=j=>`Fak<sub>${j}</sub>(t)`;
+  $("factorValues").innerHTML=factors.map((name,j)=>`<div><b>${name}</b><span>${symbol(j+1)} = ${expressions[j]}</span></div>`).join("");
+  function product(group,ids){
+    const parts=group.map(l=>"("+polynomial(d.c[l.n],U(l.from))+")");
+    const sum=ids.map(j=>$("expand").checked?"("+expressions[j-1]+")":symbol(j)).join(" + ");
+    parts.push(ids.length>1?"("+sum+")":sum);
+    return parts.join(" · ");
+  }
+  $("systemRows").innerHTML=rows.map((r,j)=>`<article><b>${label(r)}</b>
+    <div><strong>d${U(r.id)}/dt = </strong>[ ${product(r.gain,r.plus)}<br>
+    − ${product(r.loss,r.minus)}&nbsp;]&nbsp;/&nbsp;${decimal(d.scale[j])}</div></article>`).join("");
+}
+$("expand").onchange=renderSystem;
 function show(){
   document.body.classList.toggle("pending",dirty);
   nav(page);choose(slice);
@@ -124,6 +163,7 @@ function show(){
     sections[i].hidden=i!==page||dirty;
   }
   $("forcing").hidden=dirty;
+  if(page===6)renderSystem();
   if(dirty)return;
   const {ts,ys,fs,n,first,pass}=res;
   if(page===2)plot("forcing",ts,fs,[0,1,2,3,4,5],"t");

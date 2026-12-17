@@ -72,3 +72,16 @@ table:has(#params) thead{display:none}
 #params td:nth-child(4):before{content:'Цель'}
 #params,table:has(#params){display:block}
 }
+#initialValues{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+#initialValues span{padding:7px 12px;background:#edf5f6;border-radius:5px}
+#factorValues>div{display:grid;grid-template-columns:36% 1fr;border-bottom:1px solid var(--rule);padding:7px 10px;gap:8px}
+#system b{font-size:14px;color:#096866}
+#system span,#systemRows article div{font:18px/1.6 Cambria,"Times New Roman",serif;overflow-wrap:anywhere}
+.braced{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;position:relative}
+.braced svg{position:absolute;width:20px;height:100%;color:var(--accent)}
+#systemRows{grid-column:2}
+#systemRows article{padding:12px 16px}
+#systemRows article:nth-child(odd){background:#f1f6fa}
+#systemRows article div{margin-top:5px}
+@media(max-width:1050px){nav{gap:0;justify-content:space-between}nav button{padding-inline:5px;font-size:14px}}
+@media(max-width:830px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button:last-child{grid-column:1/-1}#factorValues>div{grid-template-columns:1fr}#systemRows article{padding:8px}#system span,#systemRows article div{font-size:16px}#initialValues{grid-template-columns:1fr 1fr}}
