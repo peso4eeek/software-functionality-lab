@@ -16,7 +16,7 @@ function plot(id,t,data,picks,axis,auto=true,bounds=null){
   const [lo,hi]=bounds||limits(data,picks,auto);
   const w=Math.max(panel?285:350,box.clientWidth),wide=w>=700;
   const h=panel?200:id==="lines"?Math.max(510,Math.min(picks.length>8?860:660,innerHeight*.72)):id==="forcing"?500:380;
-  const L=wide?76:60,R=w-(id==="forcing"?66:32),B=h-42;
+  const L=wide?76:60,R=w-(id==="forcing"||id==="lines"?(wide?92:68):32),B=h-42;
   const X=v=>L+(R-L)*v/t.at(-1),Y=v=>B-(B-22)*(v-lo)/(hi-lo);
   let svg=`<svg class="plot" viewBox="0 0 ${w} ${h}" role="img" aria-label="График по оси ${axis}" font-size="${wide?15:13}" fill="#466278">`;
   for(let i=0;i<=4;i+=panel?2:1){
@@ -27,19 +27,27 @@ function plot(id,t,data,picks,axis,auto=true,bounds=null){
     const points=t.map((v,k)=>X(v).toFixed(2)+","+Y(data[k][j]).toFixed(2)).join(" ");
     svg+=`<polyline data-series="${j}" points="${points}" stroke="${colors[j]}" fill="none" stroke-width="2.4"><title>${panel||id==="lines"?label(rows[j]):id==="forcing"?factors[j]:"f(x)"}</title></polyline>`;
   }
-  if(id==="forcing"){
+  if(id==="forcing"||id==="lines"){
     const positions=picks.map(j=>({j,y:Y(data.at(-1)[j])})).sort((a,b)=>a.y-b.y);
+    const gap=Math.min(22,(B-18)/Math.max(1,picks.length-1));
     let next=18;
-    positions.forEach(p=>{p.top=Math.max(next,p.y);next=p.top+16});
+    positions.forEach(p=>{p.top=Math.max(next,p.y);next=p.top+gap});
     next=B;
     for(const p of positions.reverse()){
-      const y=Math.min(p.top,next);next=y-16;
-      svg+=`<path d="M${R} ${p.y}L${R+21} ${y}" stroke="${colors[p.j]}"/><text x="${R+24}" y="${y+4}" fill="${colors[p.j]}" font-weight="600">Fak${U(p.j+1).slice(1)}</text>`;
+      const y=Math.min(p.top,next);next=y-gap;
+      const tag=id==="lines"?U(rows[p.j].id):"Fak"+U(p.j+1).slice(1);
+      const end=R+(wide?45:24);
+      svg+=`<path d="M${R} ${p.y}L${end-5} ${y}H${end}" stroke="${colors[p.j]}" fill="none" stroke-width="1.5"/><text class="seriesLabel" data-index="${p.j}" x="${end+3}" y="${y+5}" fill="${colors[p.j]}" font-weight="700" font-size="${wide?16:14}">${tag}</text>`;
     }
   }
   const yTitle=id==="forcing"?"Возмущения Fakᵢ(t)":id==="curve"?"Значение функции f"+U($("single").selectedIndex+1).slice(1)+"(x)":panel?U(rows[picks[0]].id)+"(t)":"Значения показателей uᵢ(t)";
   const xTitle=id==="curve"?"Аргумент x = "+U(links[$("single").selectedIndex].from):"Время t";
   box.innerHTML=`<div class="axisTitle">${yTitle}</div>`+svg+`<text text-anchor="middle" x="${(L+R)/2}" y="${B+39}">${xTitle}</text></svg>`;
+  box.querySelectorAll(".seriesLabel").forEach(tag=>{
+    const line=box.querySelector('polyline[data-series="'+tag.dataset.index+'"]');
+    tag.onmouseenter=()=>line.classList.add("emphasis");
+    tag.onmouseleave=()=>line.classList.remove("emphasis");
+  });
 }
 function drawSlices(result,goals,mode){
   const value=(x,j)=>rows[j].quality?1-x:x;
